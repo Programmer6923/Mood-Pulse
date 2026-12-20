@@ -1,0 +1,95 @@
+/* ---------- Farben und Maße als Variablen ----------
+   Alles Wichtige steht hier oben. Später (Phase 4) tauschen wir
+   nur diese Werte aus, um Dark Mode und Schriftgröße umzusetzen. */
+:root {
+  --hintergrund: #EEF3F4;
+  --flaeche: #FFFFFF;
+  --text: #14262B;
+  --text-leise: #5B7378;
+  --akzent: #1F6F78;
+  --linie: #D3E0E2;
+
+  --schrift-basis: 17px;
+  --schrift-text: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --schrift-titel: "Iowan Old Style", Georgia, "Times New Roman", serif;
+
+  --tabbar-hoehe: 64px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hintergrund: #0F1C20;
+    --flaeche: #172A2F;
+    --text: #E4EEF0;
+    --text-leise: #93ADB2;
+    --akzent: #5FB4BE;
+    --linie: #264047;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--hintergrund);
+  color: var(--text);
+  font-family: var(--schrift-text);
+  font-size: var(--schrift-basis);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Platz für Notch oben und Home-Balken unten lassen */
+main {
+  height: 100%;
+  overflow-y: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 24px) 20px
+           calc(var(--tabbar-hoehe) + env(safe-area-inset-bottom, 0px) + 24px);
+}
+
+h1 {
+  font-family: var(--schrift-titel);
+  font-weight: 600;
+  font-size: 2rem;
+  margin: 0 0 12px;
+}
+
+.platzhalter { color: var(--text-leise); max-width: 34ch; }
+
+/* ---------- Tabs ---------- */
+.tab { display: none; }
+.tab.aktiv { display: block; }
+
+.tabbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--flaeche);
+  border-top: 1px solid var(--linie);
+}
+
+.tabknopf {
+  flex: 1;
+  height: var(--tabbar-hoehe);
+  border: 0;
+  background: none;
+  color: var(--text-leise);
+  font: inherit;
+  font-size: 0.9rem;
+  /* Anzeige des aktiven Tabs: ein Strich oben, wie ein Pegelstand */
+  border-top: 3px solid transparent;
+  margin-top: -1px;
+}
+
+.tabknopf.aktiv {
+  color: var(--akzent);
+  border-top-color: var(--akzent);
+  font-weight: 600;
+}
+
+.tabknopf:focus-visible {
+  outline: 2px solid var(--akzent);
+  outline-offset: -4px;
+}

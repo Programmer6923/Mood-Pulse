@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pegel</title>
+
+  <!-- Damit die Seite vom Home-Bildschirm wie eine App startet (ohne Safari-Leiste) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Pegel">
+  <meta name="theme-color" content="#1F6F78">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main>
+    <!-- Tab 1: Heute -->
+    <section id="tab-heute" class="tab aktiv">
+      <h1>Heute</h1>
+      <p class="platzhalter">Hier kommt in Phase 1 die Skala von 1 bis 10 hin.</p>
+    </section>
+
+    <!-- Tab 2: Verlauf -->
+    <section id="tab-verlauf" class="tab">
+      <h1>Verlauf</h1>
+      <p class="platzhalter">Hier kommt in Phase 2 der Graph hin.</p>
+    </section>
+
+    <!-- Tab 3: Einstellungen -->
+    <section id="tab-einstellungen" class="tab">
+      <h1>Einstellungen</h1>
+      <p class="platzhalter">Hier kommen in Phase 3 und 4 Name, Profilbild, Design, Schrift und Sprache hin.</p>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Hauptmenü">
+    <button class="tabknopf aktiv" data-ziel="tab-heute">Heute</button>
+    <button class="tabknopf" data-ziel="tab-verlauf">Verlauf</button>
+    <button class="tabknopf" data-ziel="tab-einstellungen">Einstellungen</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
