@@ -34,6 +34,8 @@ const elDatum = document.getElementById('heute-datum');
 const elHinweis = document.getElementById('heute-hinweis');
 const elEingabe = document.getElementById('heute-eingabe');
 const elSkala = document.getElementById('skala');
+const elSkalaWert = document.getElementById('skala-wert');
+const elSkalaLeeren = document.getElementById('skala-leeren');
 const elNotiz = document.getElementById('notiz');
 const elStatus = document.getElementById('status');
 
@@ -58,30 +60,44 @@ async function speichern() {
   }
 }
 
-// Zeigt die gewählte Zahl farbig an
+// Zeigt den Wert des Schiebereglers groß an.
+// Ohne Wert (stimmung = null) steht dort "–", und der Regler ist grau.
 function skalaAnzeigen() {
-  elSkala.querySelectorAll('button').forEach(knopf => {
-    const gewaehlt = Number(knopf.dataset.wert) === eintrag.stimmung;
-    knopf.classList.toggle('gewaehlt', gewaehlt);
-    knopf.setAttribute('aria-pressed', gewaehlt);
-  });
+  const leer = eintrag.stimmung === null;
+  if (!leer) elSkala.value = eintrag.stimmung;
+  elSkala.classList.toggle('leer', leer);
+  elSkalaWert.classList.toggle('leer', leer);
+  elSkalaWert.textContent = leer ? '–' : eintrag.stimmung;
+  elSkala.setAttribute('aria-valuetext', leer ? 'noch nicht gewählt' : `${eintrag.stimmung} von 10`);
+  elSkalaLeeren.hidden = leer;
 }
 
-// Die zehn Knöpfe 1 bis 10 aufbauen
-for (let wert = 1; wert <= 10; wert++) {
-  const knopf = document.createElement('button');
-  knopf.type = 'button';
-  knopf.textContent = wert;
-  knopf.dataset.wert = wert;
-  knopf.addEventListener('click', () => {
-    if (!eintrag) return;
-    // Nochmal auf dieselbe Zahl tippen nimmt die Wahl zurück (Tag zählt dann wieder als "fehlend")
-    eintrag.stimmung = (eintrag.stimmung === wert) ? null : wert;
-    skalaAnzeigen();
-    speichern();
-  });
-  elSkala.appendChild(knopf);
+function stimmungUebernehmen() {
+  if (!eintrag) return;
+  eintrag.stimmung = Number(elSkala.value);
+  skalaAnzeigen();
 }
+
+// Beim Ziehen: Anzeige live aktualisieren
+elSkala.addEventListener('input', stimmungUebernehmen);
+// Beim Loslassen: speichern
+elSkala.addEventListener('change', () => { if (eintrag) speichern(); });
+// Antippen des Reglers ohne Ziehen (z. B. genau auf der Startposition) zählt auch als Eingabe
+elSkala.addEventListener('pointerup', () => {
+  if (eintrag && eintrag.stimmung === null) {
+    stimmungUebernehmen();
+    speichern();
+  }
+});
+
+// Wahl zurücknehmen: Der Tag zählt dann wieder als "fehlend"
+elSkalaLeeren.addEventListener('click', () => {
+  if (!eintrag) return;
+  eintrag.stimmung = null;
+  elSkala.value = 5;
+  skalaAnzeigen();
+  speichern();
+});
 
 // Notiz: kurz nach dem letzten Tippen automatisch speichern
 elNotiz.addEventListener('input', () => {

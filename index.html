@@ -24,11 +24,13 @@
 
       <div id="heute-eingabe">
         <h2 id="skala-titel">Wie war dein Tag?</h2>
-        <div id="skala" class="skala" role="group" aria-labelledby="skala-titel"></div>
+        <p id="skala-wert" class="skala-wert leer" aria-hidden="true">–</p>
+        <input id="skala" class="regler leer" type="range" min="1" max="10" step="1" value="5" aria-labelledby="skala-titel">
         <div class="skala-enden">
           <span>1 = sehr schlecht</span>
           <span>10 = sehr gut</span>
         </div>
+        <button type="button" id="skala-leeren" class="textknopf" hidden>Auswahl zurücknehmen</button>
 
         <label for="notiz" class="notiz-label">Notiz zum Tag</label>
         <textarea id="notiz" rows="6" placeholder="Was war heute los?"></textarea>
