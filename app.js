@@ -1,6 +1,6 @@
 // ---------- Einstellung: ab wann die App Einträge erlaubt ----------
-// Zum Testen vor dem 1.1.2027 kurz auf '2026-12-01' ändern, danach WIEDER auf '2027-01-01'.
-const STARTDATUM = '2027-01-01';
+// Erster Tag, für den Einträge möglich sind (Format JJJJ-MM-TT).
+const STARTDATUM = '2026-12-20';
 
 // ---------- Tab-Wechsel ----------
 const knoepfe = document.querySelectorAll('.tabknopf');
