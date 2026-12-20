@@ -19,7 +19,21 @@
     <!-- Tab 1: Heute -->
     <section id="tab-heute" class="tab aktiv">
       <h1>Heute</h1>
-      <p class="platzhalter">Hier kommt in Phase 1 die Skala von 1 bis 10 hin.</p>
+      <p id="heute-datum" class="datum"></p>
+      <p id="heute-hinweis" class="hinweis" hidden></p>
+
+      <div id="heute-eingabe">
+        <h2 id="skala-titel">Wie war dein Tag?</h2>
+        <div id="skala" class="skala" role="group" aria-labelledby="skala-titel"></div>
+        <div class="skala-enden">
+          <span>1 = sehr schlecht</span>
+          <span>10 = sehr gut</span>
+        </div>
+
+        <label for="notiz" class="notiz-label">Notiz zum Tag</label>
+        <textarea id="notiz" rows="6" placeholder="Was war heute los?"></textarea>
+        <p id="status" class="status" role="status"></p>
+      </div>
     </section>
 
     <!-- Tab 2: Verlauf -->
@@ -41,6 +55,7 @@
     <button class="tabknopf" data-ziel="tab-einstellungen">Einstellungen</button>
   </nav>
 
+  <script src="db.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -93,3 +93,86 @@ h1 {
   outline: 2px solid var(--akzent);
   outline-offset: -4px;
 }
+
+/* ---------- Tab "Heute" ---------- */
+h2 {
+  font-family: var(--schrift-titel);
+  font-weight: 600;
+  font-size: 1.25rem;
+  margin: 28px 0 14px;
+}
+
+.datum { margin: 0; color: var(--text-leise); }
+
+.hinweis {
+  margin: 24px 0;
+  padding: 16px;
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  max-width: 40ch;
+}
+
+.skala {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.skala button {
+  height: 56px;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.skala button.gewaehlt {
+  background: var(--akzent);
+  border-color: var(--akzent);
+  color: var(--hintergrund);
+  font-weight: 700;
+}
+
+.skala button:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--akzent);
+  outline-offset: 2px;
+}
+
+.skala-enden {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--text-leise);
+}
+
+.notiz-label {
+  display: block;
+  margin: 28px 0 8px;
+  font-weight: 600;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;   /* mind. 16px, sonst zoomt iOS beim Tippen hinein */
+  resize: vertical;
+}
+
+.status {
+  min-height: 1.5em;
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-leise);
+}
