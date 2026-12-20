@@ -38,21 +38,37 @@ const elSkalaWert = document.getElementById('skala-wert');
 const elSkalaLeeren = document.getElementById('skala-leeren');
 const elNotiz = document.getElementById('notiz');
 const elStatus = document.getElementById('status');
+const elSpeichern = document.getElementById('speichern');
 
-let eintrag = null;       // der Eintrag des Tages, der gerade bearbeitet wird
+let eintrag = null;       // der Eintrag, der gerade auf dem Bildschirm bearbeitet wird
+let stand = '';           // so sah der Eintrag beim Laden bzw. letzten Speichern aus
 let statusTimer = null;
-let notizTimer = null;
+
+function abbild() {
+  return JSON.stringify([eintrag.stimmung, eintrag.notiz]);
+}
+
+// Prüft, ob es ungespeicherte Änderungen gibt, und schaltet den Knopf entsprechend
+function aenderungPruefen() {
+  clearTimeout(statusTimer);
+  const offen = abbild() !== stand;
+  elSpeichern.disabled = !offen;
+  elStatus.textContent = offen ? 'Noch nicht gespeichert' : '';
+}
 
 function zeigeStatus(text) {
   elStatus.textContent = text;
   clearTimeout(statusTimer);
-  statusTimer = setTimeout(() => { elStatus.textContent = ''; }, 2000);
+  statusTimer = setTimeout(() => { elStatus.textContent = ''; }, 2500);
 }
 
+// Wird nur durch Klick auf "Speichern" ausgelöst
 async function speichern() {
   if (!eintrag) return;
   try {
     await eintragSpeichern(eintrag);
+    stand = abbild();
+    aenderungPruefen();
     zeigeStatus('Gespeichert');
   } catch (fehler) {
     console.error(fehler);
@@ -76,44 +92,33 @@ function stimmungUebernehmen() {
   if (!eintrag) return;
   eintrag.stimmung = Number(elSkala.value);
   skalaAnzeigen();
+  aenderungPruefen();
 }
 
-// Beim Ziehen: Anzeige live aktualisieren
+// Beim Ziehen: Anzeige live aktualisieren (gespeichert wird noch nicht)
 elSkala.addEventListener('input', stimmungUebernehmen);
-// Beim Loslassen: speichern
-elSkala.addEventListener('change', () => { if (eintrag) speichern(); });
 // Antippen des Reglers ohne Ziehen (z. B. genau auf der Startposition) zählt auch als Eingabe
 elSkala.addEventListener('pointerup', () => {
-  if (eintrag && eintrag.stimmung === null) {
-    stimmungUebernehmen();
-    speichern();
-  }
+  if (eintrag && eintrag.stimmung === null) stimmungUebernehmen();
 });
 
-// Wahl zurücknehmen: Der Tag zählt dann wieder als "fehlend"
+// Wahl zurücknehmen: Der Tag zählt dann wieder als "fehlend" (nach dem Speichern)
 elSkalaLeeren.addEventListener('click', () => {
   if (!eintrag) return;
   eintrag.stimmung = null;
   elSkala.value = 5;
   skalaAnzeigen();
-  speichern();
+  aenderungPruefen();
 });
 
-// Notiz: kurz nach dem letzten Tippen automatisch speichern
+// Notiz tippen: nur merken, nicht speichern
 elNotiz.addEventListener('input', () => {
   if (!eintrag) return;
   eintrag.notiz = elNotiz.value;
-  clearTimeout(notizTimer);
-  notizTimer = setTimeout(speichern, 600);
+  aenderungPruefen();
 });
 
-// Sofort speichern, wenn die App in den Hintergrund geht
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && eintrag) {
-    clearTimeout(notizTimer);
-    eintragSpeichern(eintrag).catch(console.error);
-  }
-});
+elSpeichern.addEventListener('click', speichern);
 
 async function heuteLaden() {
   const heute = datumAlsText(new Date());
@@ -139,6 +144,8 @@ async function heuteLaden() {
 
   elNotiz.value = eintrag.notiz;
   skalaAnzeigen();
+  stand = abbild();
+  aenderungPruefen();
 }
 
 heuteLaden();
