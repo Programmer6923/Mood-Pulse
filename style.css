@@ -396,3 +396,20 @@ textarea {
 }
 /* hidden-Attribut soll auch bei display-Angaben gewinnen */
 .graph-rahmen[hidden], .hinweis[hidden], .kalender[hidden] { display: none; }
+
+/* ---------- Wochenwahl im Verlauf ---------- */
+.zeitraumwahl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.zeitraum {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+#wochenwahl-bereich[hidden], .textknopf[hidden] { display: none; }
