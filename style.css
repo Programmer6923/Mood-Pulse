@@ -448,3 +448,69 @@ textarea {
 }
 
 #ansicht-bereich[hidden] { display: none; }
+
+/* ---------- Jahr wählen ---------- */
+.jahrzeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+.jahrzeile .textknopf { margin-top: 0; }
+
+.jahr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: var(--flaeche);
+  color: var(--text);
+  font-family: var(--schrift-titel);
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.jahr-chip .chevron { color: var(--akzent); font-size: 0.8em; }
+/* Es gibt nur ein Jahr: reine Anzeige, ohne Pfeil */
+.jahr-chip:disabled { opacity: 1; }
+.jahr-chip:disabled .chevron { display: none; }
+
+.jahr-menue {
+  max-height: 240px;
+  margin-top: 8px;
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: var(--flaeche);
+}
+.jahr-menue[hidden] { display: none; }
+
+.jahr-menue button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.jahr-menue button.gewaehlt {
+  background: var(--akzent);
+  color: var(--hintergrund);
+  font-weight: 700;
+}
+
+.jahr-chip:focus-visible,
+.jahr-menue button:focus-visible {
+  outline: 2px solid var(--akzent);
+  outline-offset: 2px;
+}

@@ -1,6 +1,6 @@
 // Tab "Verlauf": Graph mit Chart.js (Datei chart.umd.js liegt im Projektordner, damit es offline läuft).
 // Ansichten: Woche (Einzeltage, 2.2), Monat (Durchschnitt pro Woche, 2.3) und Jahr (Durchschnitt pro Monat, 2.4).
-// Die zuletzt gewählte Ansicht wird gemerkt (2.5). Das Wechseln des Jahres per Tippen folgt in 2.6.
+// Die zuletzt gewählte Ansicht wird gemerkt (2.5). Über dem Graphen wählt man das Jahr (2.6).
 // Rechenfunktionen stehen in auswertung.js.
 
 const elGraph = document.getElementById('graph');
@@ -12,6 +12,9 @@ const umschaltKnoepfe = document.querySelectorAll('.umschalt-knopf');
 const elZeitZurueck = document.getElementById('zeit-zurueck');
 const elZeitVor = document.getElementById('zeit-vor');
 const elZeitAktuell = document.getElementById('zeit-aktuell');
+const elJahrChip = document.getElementById('jahr-chip');
+const elJahrChipText = document.getElementById('jahr-chip-text');
+const elJahrMenue = document.getElementById('jahr-menue');
 
 // Kurzformen der Wochentage, Woche beginnt am Montag (Sprachumschaltung folgt in Phase 4)
 const WOCHENTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
@@ -49,6 +52,15 @@ function wochenText(von, bis) {
   const anfang = a.toLocaleDateString('de-DE',
     ohneJahr ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
   return `KW ${kalenderwoche(von)}: ${anfang} – ${datumKurz(bis)}`;
+}
+
+// Wie wochenText, aber das Jahr steht nur dabei, wenn die Woche über den Jahreswechsel geht
+function wochenLabel(von, bis) {
+  const a = textAlsDatum(von);
+  const b = textAlsDatum(bis);
+  if (a.getFullYear() !== b.getFullYear()) return wochenText(von, bis);
+  const kurz = { day: 'numeric', month: 'short' };
+  return `KW ${kalenderwoche(von)}: ${a.toLocaleDateString('de-DE', kurz)} – ${b.toLocaleDateString('de-DE', kurz)}`;
 }
 
 function monatText(start) {
@@ -146,7 +158,8 @@ async function wochenModell(heute) {
   const text = wochenText(wochenStart, ende);
 
   return {
-    zeitraum: text,
+    zeitraum: wochenLabel(wochenStart, ende),
+    jahr: jahrDerWoche(wochenStart),
     zurueckGesperrt: wochenStart <= ersteWoche,
     vorGesperrt: wochenStart >= aktuelleWoche,
     aktuellText: wochenStart === aktuelleWoche ? null : 'Zur aktuellen Woche',
@@ -172,7 +185,8 @@ async function monatsModell(heute) {
   const text = monatText(monatStart);
 
   return {
-    zeitraum: text,
+    zeitraum: textAlsDatum(monatStart).toLocaleDateString('de-DE', { month: 'long' }),
+    jahr: Number(monatStart.slice(0, 4)),
     zurueckGesperrt: monatStart <= ersterMonat,
     vorGesperrt: monatStart >= aktuellerMonat,
     aktuellText: monatStart === aktuellerMonat ? null : 'Zum aktuellen Monat',
@@ -206,7 +220,8 @@ async function jahresModell(heute) {
   const text = String(jahrStart);
 
   return {
-    zeitraum: text,
+    zeitraum: 'Durchschnitt pro Monat',
+    jahr: jahrStart,
     zurueckGesperrt: jahrStart <= erstesJahr,
     vorGesperrt: jahrStart >= aktuellesJahr,
     aktuellText: jahrStart === aktuellesJahr ? null : 'Zum aktuellen Jahr',
@@ -229,6 +244,7 @@ async function verlaufAktualisieren() {
   const lauf = ++verlaufZaehler;
   await ansichtBereit;                    // erst die gemerkte Ansicht abwarten
   if (lauf !== verlaufZaehler) return;
+  jahrMenueSchliessen();
 
   if (typeof Chart === 'undefined') {
     verlaufAusblenden('Der Graph konnte nicht geladen werden: Die Datei chart.umd.js fehlt im Projektordner.');
@@ -261,6 +277,7 @@ async function verlaufAktualisieren() {
   if (lauf !== verlaufZaehler) return;   // inzwischen wurde neu geladen
 
   elVerlaufZeitraum.textContent = modell.zeitraum;
+  jahrAuswahlAktualisieren(modell.jahr, heute);
   elZeitZurueck.disabled = modell.zurueckGesperrt;
   elZeitVor.disabled = modell.vorGesperrt;
   elZeitAktuell.hidden = modell.aktuellText === null;
@@ -273,6 +290,76 @@ async function verlaufAktualisieren() {
   const gibtWerte = modell.werte.some(w => w !== null);
   verlaufMeldung(gibtWerte ? '' : modell.leerMeldung);
 }
+
+// ---------- Jahr wählen ----------
+// Das Jahr über dem Graphen ist ein Knopf. Er öffnet eine Liste aller Jahre ab dem Startjahr.
+// Gibt es erst ein Jahr, ist er nur eine Anzeige.
+function jahrMenueOeffnen() {
+  elJahrMenue.hidden = false;
+  elJahrChip.setAttribute('aria-expanded', 'true');
+}
+
+function jahrMenueSchliessen() {
+  elJahrMenue.hidden = true;
+  elJahrChip.setAttribute('aria-expanded', 'false');
+}
+
+function jahrAuswahlAktualisieren(angezeigt, heute) {
+  const erstes = Number(STARTDATUM.slice(0, 4));
+  const aktuelles = Number(heute.slice(0, 4));
+  const nurEinJahr = erstes === aktuelles;
+
+  elJahrChipText.textContent = angezeigt;
+  elJahrChip.disabled = nurEinJahr;
+  elJahrChip.setAttribute('aria-label', nurEinJahr ? `Jahr ${angezeigt}` : `Jahr ${angezeigt}, Jahr wählen`);
+
+  elJahrMenue.replaceChildren();
+  for (let jahr = aktuelles; jahr >= erstes; jahr--) {   // neuestes Jahr oben
+    const gewaehlt = jahr === angezeigt;
+    const knopf = document.createElement('button');
+    knopf.type = 'button';
+    knopf.setAttribute('role', 'option');
+    knopf.setAttribute('aria-selected', gewaehlt);
+    knopf.classList.toggle('gewaehlt', gewaehlt);
+    knopf.textContent = jahr;
+    knopf.addEventListener('click', () => {
+      jahrMenueSchliessen();
+      if (!gewaehlt) jahrWaehlen(jahr);
+    });
+    elJahrMenue.appendChild(knopf);
+  }
+}
+
+// Wechselt in das gewählte Jahr und bleibt dabei möglichst beim gleichen Zeitraum
+function jahrWaehlen(jahr) {
+  const heute = heuteText();
+  if (ansicht === 'jahr') {
+    jahrStart = jahr;
+  } else if (ansicht === 'monat') {
+    monatStart = monatInJahr(monatStart, jahr, ersterVomMonat(STARTDATUM), ersterVomMonat(heute));
+  } else {
+    wochenStart = wocheInJahr(wochenStart, jahr, montagVon(STARTDATUM), montagVon(heute));
+  }
+  verlaufAktualisieren();
+}
+
+elJahrChip.addEventListener('click', () => {
+  if (elJahrMenue.hidden) jahrMenueOeffnen(); else jahrMenueSchliessen();
+});
+
+// Antippen außerhalb der Liste oder Escape schließt sie.
+// "pointerdown" statt "click", weil iOS Klicks auf leere Flächen nicht zuverlässig meldet.
+document.addEventListener('pointerdown', ereignis => {
+  if (!elJahrMenue.hidden && !elJahrMenue.contains(ereignis.target) && !elJahrChip.contains(ereignis.target)) {
+    jahrMenueSchliessen();
+  }
+});
+document.addEventListener('keydown', ereignis => {
+  if (ereignis.key === 'Escape' && !elJahrMenue.hidden) {
+    jahrMenueSchliessen();
+    elJahrChip.focus();
+  }
+});
 
 // ---------- Bedienung ----------
 umschaltKnoepfe.forEach(knopf => {

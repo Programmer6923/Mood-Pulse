@@ -95,3 +95,31 @@ function monatsMittel(jahr, eintraege) {
     mittel: anzahl[i] > 0 ? s / anzahl[i] : null
   }));
 }
+
+// ---------- Jahr wechseln (Package 2.6) ----------
+function begrenzen(wert, min, max) {
+  return wert < min ? min : wert > max ? max : wert;
+}
+
+// Das Jahr einer Woche ist das Jahr ihres Donnerstags (wie bei der ISO-Kalenderwoche).
+// So gehört die Woche 28.12. bis 3.1. zu dem Jahr, in dem die meisten ihrer Tage liegen.
+function jahrDerWoche(montag) {
+  return Number(tageVerschieben(montag, 3).slice(0, 4));
+}
+
+// Welche Woche zeigt die Wochenansicht, wenn man das Jahr wechselt?
+// Die Woche um denselben Kalendertag im neuen Jahr, begrenzt auf die erlaubten Wochen.
+function wocheInJahr(montag, jahr, ersteWoche, aktuelleWoche) {
+  const donnerstag = textAlsDatum(tageVerschieben(montag, 3));
+  let ziel = montagVon(datumAlsText(new Date(jahr, donnerstag.getMonth(), donnerstag.getDate())));
+  const j = jahrDerWoche(ziel);
+  if (j < jahr) ziel = tageVerschieben(ziel, 7);        // Randfall am Jahreswechsel: ins gewählte Jahr schieben
+  else if (j > jahr) ziel = tageVerschieben(ziel, -7);
+  return begrenzen(ziel, ersteWoche, aktuelleWoche);
+}
+
+// Welcher Monat in der Monatsansicht? Derselbe Monat im neuen Jahr, begrenzt auf die erlaubten Monate.
+function monatInJahr(monatStart, jahr, ersterMonat, aktuellerMonat) {
+  const d = textAlsDatum(monatStart);
+  return begrenzen(datumAlsText(new Date(jahr, d.getMonth(), 1)), ersterMonat, aktuellerMonat);
+}

@@ -78,7 +78,13 @@
           <p id="verlauf-zeitraum" class="zeitraum" aria-live="polite"></p>
           <button type="button" id="zeit-vor" class="pfeil" aria-label="Vor">›</button>
         </div>
-        <button type="button" id="zeit-aktuell" class="textknopf" hidden></button>
+        <div class="jahrzeile">
+          <button type="button" id="jahr-chip" class="jahr-chip" aria-haspopup="listbox" aria-expanded="false" aria-controls="jahr-menue">
+            <span id="jahr-chip-text"></span><span class="chevron" aria-hidden="true">▾</span>
+          </button>
+          <button type="button" id="zeit-aktuell" class="textknopf" hidden></button>
+        </div>
+        <div id="jahr-menue" class="jahr-menue" role="listbox" aria-label="Jahr wählen" hidden></div>
       </div>
       <div id="graph-rahmen" class="graph-rahmen">
         <canvas id="graph" role="img" aria-label="Liniendiagramm deiner Stimmung von 1 bis 10"></canvas>
