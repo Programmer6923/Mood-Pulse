@@ -383,3 +383,16 @@ textarea {
 }
 .punkt.voll { background: var(--text-leise); }
 .punkt.hohl { border: 1.5px solid var(--text-leise); }
+
+/* ---------- Tab "Verlauf" ---------- */
+.graph-rahmen {
+  position: relative;
+  height: 300px;
+  margin-top: 12px;
+  padding: 12px 8px 8px;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: var(--flaeche);
+}
+/* hidden-Attribut soll auch bei display-Angaben gewinnen */
+.graph-rahmen[hidden], .hinweis[hidden], .kalender[hidden] { display: none; }

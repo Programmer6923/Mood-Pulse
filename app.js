@@ -11,6 +11,9 @@ knoepfe.forEach(knopf => {
     const ziel = knopf.dataset.ziel;
     knoepfe.forEach(k => k.classList.toggle('aktiv', k === knopf));
     bereiche.forEach(b => b.classList.toggle('aktiv', b.id === ziel));
+
+    // Der Graph wird bei jedem Öffnen neu gezeichnet, damit er den neuesten Stand zeigt
+    if (ziel === 'tab-verlauf') verlaufAktualisieren();
   });
 });
 
