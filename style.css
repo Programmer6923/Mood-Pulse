@@ -248,3 +248,138 @@ textarea {
   outline: 2px solid var(--akzent);
   outline-offset: 2px;
 }
+
+/* ---------- Tag wählen und Kalender ---------- */
+.tagwahl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+
+.pfeil {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: var(--flaeche);
+  color: var(--akzent);
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.pfeil:disabled { opacity: 0.35; }
+
+.tag-kalender {
+  flex: 1;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.pfeil:focus-visible,
+.tag-kalender:focus-visible,
+.kalender-tage button:focus-visible {
+  outline: 2px solid var(--akzent);
+  outline-offset: 2px;
+}
+
+.kalender {
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: var(--flaeche);
+}
+
+.kalender-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.monat-titel {
+  font-family: var(--schrift-titel);
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.kalender-wochentage,
+.kalender-tage {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.kalender-wochentage span {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-leise);
+}
+
+.kalender-tage { margin-top: 4px; }
+
+.kalender-tage button {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.kalender-tage button:disabled { opacity: 0.3; }
+
+.kalender-tage button.ist-heute { box-shadow: inset 0 0 0 1.5px var(--akzent); }
+
+.kalender-tage button.gewaehlt {
+  background: var(--akzent);
+  color: var(--hintergrund);
+  font-weight: 700;
+}
+
+/* Punkt unter der Zahl: voll = Stimmung eingetragen, hohl = nur Notiz */
+.kalender-tage button.hat-wert::after,
+.kalender-tage button.hat-notiz::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+}
+.kalender-tage button.hat-wert::after { background: currentColor; }
+.kalender-tage button.hat-notiz::after { border: 1.5px solid currentColor; }
+
+.kalender-legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--text-leise);
+}
+
+.punkt {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+}
+.punkt.voll { background: var(--text-leise); }
+.punkt.hohl { border: 1.5px solid var(--text-leise); }

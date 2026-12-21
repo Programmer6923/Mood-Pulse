@@ -18,8 +18,33 @@
   <main>
     <!-- Tab 1: Heute -->
     <section id="tab-heute" class="tab aktiv">
-      <h1>Heute</h1>
-      <p id="heute-datum" class="datum"></p>
+      <h1 id="heute-titel">Heute</h1>
+
+      <div id="tagwahl-bereich">
+        <div class="tagwahl">
+          <button type="button" id="tag-zurueck" class="pfeil" aria-label="Vorheriger Tag">‹</button>
+          <button type="button" id="tag-kalender" class="tag-kalender" aria-expanded="false" aria-controls="kalender"></button>
+          <button type="button" id="tag-vor" class="pfeil" aria-label="Nächster Tag">›</button>
+        </div>
+
+        <div id="kalender" class="kalender" hidden>
+          <div class="kalender-kopf">
+            <button type="button" id="monat-zurueck" class="pfeil" aria-label="Vorheriger Monat">‹</button>
+            <span id="monat-titel" class="monat-titel"></span>
+            <button type="button" id="monat-vor" class="pfeil" aria-label="Nächster Monat">›</button>
+          </div>
+          <div class="kalender-wochentage" aria-hidden="true">
+            <span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span>
+          </div>
+          <div id="kalender-tage" class="kalender-tage"></div>
+          <div class="kalender-legende">
+            <span><i class="punkt voll"></i> Stimmung eingetragen</span>
+            <span><i class="punkt hohl"></i> nur Notiz</span>
+          </div>
+          <button type="button" id="zu-heute" class="textknopf">Zu heute springen</button>
+        </div>
+      </div>
+
       <p id="heute-hinweis" class="hinweis" hidden></p>
 
       <div id="heute-eingabe">

@@ -45,3 +45,15 @@ async function eintragSpeichern(eintrag) {
     aktion.onerror = () => reject(aktion.error);
   });
 }
+
+// Alle Einträge von "von" bis "bis" (jeweils einschließlich), z. B. für die Kalenderansicht.
+// Das Datum als Text "JJJJ-MM-TT" lässt sich korrekt nach Datum sortieren und vergleichen.
+async function eintraegeLesen(von, bis) {
+  const db = await dbOeffnen();
+  return new Promise((resolve, reject) => {
+    const anfrage = db.transaction(STORE).objectStore(STORE)
+      .getAll(IDBKeyRange.bound(von, bis));
+    anfrage.onsuccess = () => resolve(anfrage.result);
+    anfrage.onerror = () => reject(anfrage.error);
+  });
+}
