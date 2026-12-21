@@ -72,3 +72,26 @@ function wochenMittel(start, eintraege) {
 function mittelText(zahl) {
   return zahl.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
+
+// Durchschnitt pro Monat für ein ganzes Jahr (Package 2.4).
+// Gerechnet wird über alle Tage mit Wert in diesem Monat, nicht über die Wochendurchschnitte.
+// Tage ohne Eintrag oder ohne gewählte Zahl (stimmung = null) zählen nicht mit.
+// Ergebnis: immer 12 Einträge { monat (1 bis 12), anzahl, mittel }, "mittel" ist null ohne Werte.
+function monatsMittel(jahr, eintraege) {
+  const summe = new Array(12).fill(0);
+  const anzahl = new Array(12).fill(0);
+
+  for (const e of eintraege) {
+    if (e.stimmung === null || e.stimmung === undefined) continue;
+    if (Number(e.datum.slice(0, 4)) !== jahr) continue;
+    const i = Number(e.datum.slice(5, 7)) - 1;
+    summe[i] += e.stimmung;
+    anzahl[i] += 1;
+  }
+
+  return summe.map((s, i) => ({
+    monat: i + 1,
+    anzahl: anzahl[i],
+    mittel: anzahl[i] > 0 ? s / anzahl[i] : null
+  }));
+}

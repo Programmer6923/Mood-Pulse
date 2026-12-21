@@ -1,6 +1,6 @@
 // Tab "Verlauf": Graph mit Chart.js (Datei chart.umd.js liegt im Projektordner, damit es offline läuft).
-// Ansichten: Woche (Einzeltage, Package 2.2) und Monat (Durchschnitt pro Woche, Package 2.3).
-// Die Ansicht Jahr folgt in 2.4, der fertige Umschalter in 2.5.
+// Ansichten: Woche (Einzeltage, 2.2), Monat (Durchschnitt pro Woche, 2.3) und Jahr (Durchschnitt pro Monat, 2.4).
+// Das Wechseln des Jahres per Tippen folgt in 2.6.
 // Rechenfunktionen stehen in auswertung.js.
 
 const elGraph = document.getElementById('graph');
@@ -15,12 +15,14 @@ const elZeitAktuell = document.getElementById('zeit-aktuell');
 
 // Kurzformen der Wochentage, Woche beginnt am Montag (Sprachumschaltung folgt in Phase 4)
 const WOCHENTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const MONATE_KURZ = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 
 let graph = null;
 let verlaufZaehler = 0;
-let ansicht = 'woche';    // 'woche' oder 'monat'
+let ansicht = 'woche';    // 'woche', 'monat' oder 'jahr'
 let wochenStart = null;   // Montag der angezeigten Woche ("JJJJ-MM-TT")
 let monatStart = null;    // erster Tag des angezeigten Monats
+let jahrStart = null;     // angezeigtes Jahr als Zahl, z. B. 2026
 
 // ---------- Hilfsfunktionen ----------
 // Liest eine Farbe aus style.css, damit der Graph zu Hell/Dunkel passt
@@ -61,7 +63,7 @@ function verlaufAusblenden(meldung) {
 // beschriftungen: Text unter der Achse (eine Zeile oder mehrere als Liste),
 // werte: Zahl oder null (null = fehlender Wert, es entsteht eine Lücke),
 // tooltipTitel / tooltipText: Texte, die beim Antippen eines Punktes erscheinen.
-function graphZeichnen({ beschriftungen, werte, tooltipTitel, tooltipText }) {
+function graphZeichnen({ beschriftungen, werte, tooltipTitel, tooltipText, kompakt }) {
   const akzent = cssFarbe('--akzent');
   const leise = cssFarbe('--text-leise');
   const linie = cssFarbe('--linie');
@@ -97,7 +99,7 @@ function graphZeichnen({ beschriftungen, werte, tooltipTitel, tooltipText }) {
           border: { display: false }
         },
         x: {
-          ticks: { color: leise, maxRotation: 0, autoSkip: false },   // alle Beschriftungen zeigen
+          ticks: { color: leise, maxRotation: 0, autoSkip: false, font: { size: kompakt ? 11 : 12 } },   // alle Beschriftungen zeigen
           grid: { display: false },
           border: { color: linie }
         }
@@ -185,6 +187,36 @@ async function monatsModell(heute) {
   };
 }
 
+async function jahresModell(heute) {
+  const erstesJahr = Number(STARTDATUM.slice(0, 4));
+  const aktuellesJahr = Number(heute.slice(0, 4));
+  if (jahrStart === null || jahrStart < erstesJahr || jahrStart > aktuellesJahr) {
+    jahrStart = aktuellesJahr;   // Standard: das aktuelle Jahr
+  }
+
+  const eintraege = await eintraegeLesen(`${jahrStart}-01-01`, `${jahrStart}-12-31`);
+  const monate = monatsMittel(jahrStart, eintraege);   // Durchschnitt pro Monat, leere Tage ignoriert
+  const text = String(jahrStart);
+
+  return {
+    zeitraum: text,
+    zurueckGesperrt: jahrStart <= erstesJahr,
+    vorGesperrt: jahrStart >= aktuellesJahr,
+    aktuellText: jahrStart === aktuellesJahr ? null : 'Zum aktuellen Jahr',
+    kompakt: true,   // kleinere Achsenbeschriftung, damit 12 Monate nebeneinander passen
+    beschriftungen: MONATE_KURZ,
+    werte: monate.map(m => m.mittel),
+    tooltipTitel: monate.map(m => monatText(`${jahrStart}-${String(m.monat).padStart(2, '0')}-01`)),
+    tooltipText: monate.map(m => (m.mittel === null ? [] : [
+      `Ø Stimmung: ${mittelText(m.mittel)}`,
+      `aus ${m.anzahl} ${m.anzahl === 1 ? 'Eintrag' : 'Einträgen'}`
+    ])),
+    aria: `Durchschnittliche Stimmung pro Monat, ${text}: ` +
+      monate.map(m => `${MONATE_KURZ[m.monat - 1]} ${m.mittel === null ? 'kein Eintrag' : mittelText(m.mittel)}`).join(', '),
+    leerMeldung: 'In diesem Jahr gibt es noch keine Stimmungseinträge.'
+  };
+}
+
 // ---------- Anzeige ----------
 async function verlaufAktualisieren() {
   const lauf = ++verlaufZaehler;
@@ -209,7 +241,8 @@ async function verlaufAktualisieren() {
 
   let modell;
   try {
-    modell = ansicht === 'monat' ? await monatsModell(heute) : await wochenModell(heute);
+    const modelle = { woche: wochenModell, monat: monatsModell, jahr: jahresModell };
+    modell = await modelle[ansicht](heute);
   } catch (fehler) {
     console.error(fehler);
     elGraphRahmen.hidden = true;
@@ -242,6 +275,7 @@ umschaltKnoepfe.forEach(knopf => {
 
 function zeitVerschieben(richtung) {   // -1 = zurück, 1 = vor
   if (ansicht === 'monat') monatStart = monatVerschieben(monatStart, richtung);
+  else if (ansicht === 'jahr') jahrStart += richtung;
   else wochenStart = tageVerschieben(wochenStart, 7 * richtung);
   verlaufAktualisieren();
 }
@@ -249,7 +283,9 @@ function zeitVerschieben(richtung) {   // -1 = zurück, 1 = vor
 elZeitZurueck.addEventListener('click', () => zeitVerschieben(-1));
 elZeitVor.addEventListener('click', () => zeitVerschieben(1));
 elZeitAktuell.addEventListener('click', () => {
-  // null wird beim Aktualisieren wieder auf die aktuelle Woche bzw. den aktuellen Monat gesetzt
-  if (ansicht === 'monat') monatStart = null; else wochenStart = null;
+  // null wird beim Aktualisieren wieder auf die aktuelle Woche, den aktuellen Monat bzw. das aktuelle Jahr gesetzt
+  if (ansicht === 'monat') monatStart = null;
+  else if (ansicht === 'jahr') jahrStart = null;
+  else wochenStart = null;
   verlaufAktualisieren();
 });
