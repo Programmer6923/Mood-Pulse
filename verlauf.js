@@ -1,6 +1,6 @@
 // Tab "Verlauf": Graph mit Chart.js (Datei chart.umd.js liegt im Projektordner, damit es offline läuft).
 // Ansichten: Woche (Einzeltage, 2.2), Monat (Durchschnitt pro Woche, 2.3) und Jahr (Durchschnitt pro Monat, 2.4).
-// Das Wechseln des Jahres per Tippen folgt in 2.6.
+// Die zuletzt gewählte Ansicht wird gemerkt (2.5). Das Wechseln des Jahres per Tippen folgt in 2.6.
 // Rechenfunktionen stehen in auswertung.js.
 
 const elGraph = document.getElementById('graph');
@@ -23,6 +23,13 @@ let ansicht = 'woche';    // 'woche', 'monat' oder 'jahr'
 let wochenStart = null;   // Montag der angezeigten Woche ("JJJJ-MM-TT")
 let monatStart = null;    // erster Tag des angezeigten Monats
 let jahrStart = null;     // angezeigtes Jahr als Zahl, z. B. 2026
+
+// Die zuletzt gewählte Ansicht wird beim Start aus der Datenbank geladen (Einstellung "verlaufAnsicht").
+// Ist noch nichts gespeichert oder lässt sie sich nicht lesen, bleibt es bei der Wochenansicht.
+const ANSICHTEN = ['woche', 'monat', 'jahr'];
+const ansichtBereit = einstellungLesen('verlaufAnsicht', 'woche')
+  .then(wert => { if (ANSICHTEN.includes(wert)) ansicht = wert; })
+  .catch(fehler => console.error(fehler));
 
 // ---------- Hilfsfunktionen ----------
 // Liest eine Farbe aus style.css, damit der Graph zu Hell/Dunkel passt
@@ -220,6 +227,8 @@ async function jahresModell(heute) {
 // ---------- Anzeige ----------
 async function verlaufAktualisieren() {
   const lauf = ++verlaufZaehler;
+  await ansichtBereit;                    // erst die gemerkte Ansicht abwarten
+  if (lauf !== verlaufZaehler) return;
 
   if (typeof Chart === 'undefined') {
     verlaufAusblenden('Der Graph konnte nicht geladen werden: Die Datei chart.umd.js fehlt im Projektordner.');
@@ -269,6 +278,7 @@ async function verlaufAktualisieren() {
 umschaltKnoepfe.forEach(knopf => {
   knopf.addEventListener('click', () => {
     ansicht = knopf.dataset.ansicht;
+    einstellungSpeichern('verlaufAnsicht', ansicht).catch(console.error);   // für den nächsten Start merken
     verlaufAktualisieren();
   });
 });

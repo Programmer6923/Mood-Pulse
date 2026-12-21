@@ -1,32 +1,64 @@
 // Datenbank im Browser (IndexedDB). Die Daten bleiben auf deinem Gerät.
-// Pro Tag gibt es genau einen Eintrag, der Schlüssel ist das Datum, z. B. "2027-01-01".
-//   { datum: "2027-01-01", stimmung: 7, notiz: "Guter Tag" }
-// "stimmung" ist null, solange für den Tag noch keine Zahl gewählt wurde.
+//
+// Zwei Bereiche ("Stores"):
+//  1. "eintraege": pro Tag genau ein Eintrag, Schlüssel ist das Datum, z. B. "2027-01-01".
+//       { datum: "2027-01-01", stimmung: 7, notiz: "Guter Tag" }
+//     "stimmung" ist null, solange für den Tag noch keine Zahl gewählt wurde.
+//  2. "einstellungen": Schlüssel und Wert, z. B. "verlaufAnsicht" = "monat" (ab Package 2.5).
+//
+// Datenbank-Version 1 hatte nur die Einträge, Version 2 kommt mit den Einstellungen dazu.
+// Beim Update auf eine neue Version bleiben alle vorhandenen Einträge unverändert erhalten.
 
 const DB_NAME = 'mood-pulse';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE = 'eintraege';
+const STORE_EINSTELLUNGEN = 'einstellungen';
 
-let dbVerbindung = null;
+let dbVersprechen = null;   // merkt sich die Verbindung, damit sie nur einmal geöffnet wird
 
 function dbOeffnen() {
-  if (dbVerbindung) return Promise.resolve(dbVerbindung);
+  if (dbVersprechen) return dbVersprechen;
 
-  return new Promise((resolve, reject) => {
+  dbVersprechen = new Promise((resolve, reject) => {
     const anfrage = indexedDB.open(DB_NAME, DB_VERSION);
 
-    // Läuft nur beim allerersten Start: legt den "Schrank" für die Einträge an
+    // Läuft nur, wenn die Datenbank neu angelegt oder auf eine höhere Version gebracht wird.
+    // Es wird nur angelegt, was noch fehlt. Bestehende Daten werden nie angefasst.
     anfrage.onupgradeneeded = () => {
-      anfrage.result.createObjectStore(STORE, { keyPath: 'datum' });
+      const db = anfrage.result;
+      if (!db.objectStoreNames.contains(STORE)) {
+        db.createObjectStore(STORE, { keyPath: 'datum' });
+      }
+      if (!db.objectStoreNames.contains(STORE_EINSTELLUNGEN)) {
+        db.createObjectStore(STORE_EINSTELLUNGEN);   // der Schlüssel wird beim Speichern mitgegeben
+      }
     };
+
+    // Ist die App noch in einem zweiten Fenster in alter Version offen, wartet das Update darauf
+    anfrage.onblocked = () => {
+      console.warn('Datenbank-Update wartet: Bitte andere Fenster oder Tabs mit Mood Pulse schließen.');
+    };
+
     anfrage.onsuccess = () => {
-      dbVerbindung = anfrage.result;
-      resolve(dbVerbindung);
+      const db = anfrage.result;
+      // Wenn eine neuere Version der App ein Update braucht, Verbindung freigeben
+      db.onversionchange = () => {
+        db.close();
+        dbVersprechen = null;
+      };
+      resolve(db);
     };
-    anfrage.onerror = () => reject(anfrage.error);
+
+    anfrage.onerror = () => {
+      dbVersprechen = null;
+      reject(anfrage.error);
+    };
   });
+
+  return dbVersprechen;
 }
 
+// ---------- Einträge ----------
 async function eintragLesen(datum) {
   const db = await dbOeffnen();
   return new Promise((resolve, reject) => {
@@ -46,7 +78,7 @@ async function eintragSpeichern(eintrag) {
   });
 }
 
-// Alle Einträge von "von" bis "bis" (jeweils einschließlich), z. B. für die Kalenderansicht.
+// Alle Einträge von "von" bis "bis" (jeweils einschließlich), z. B. für Kalender und Graphen.
 // Das Datum als Text "JJJJ-MM-TT" lässt sich korrekt nach Datum sortieren und vergleichen.
 async function eintraegeLesen(von, bis) {
   const db = await dbOeffnen();
@@ -55,5 +87,26 @@ async function eintraegeLesen(von, bis) {
       .getAll(IDBKeyRange.bound(von, bis));
     anfrage.onsuccess = () => resolve(anfrage.result);
     anfrage.onerror = () => reject(anfrage.error);
+  });
+}
+
+// ---------- Einstellungen ----------
+// Liefert den gespeicherten Wert oder "standard", wenn noch nichts gespeichert wurde.
+async function einstellungLesen(schluessel, standard = null) {
+  const db = await dbOeffnen();
+  return new Promise((resolve, reject) => {
+    const anfrage = db.transaction(STORE_EINSTELLUNGEN).objectStore(STORE_EINSTELLUNGEN).get(schluessel);
+    anfrage.onsuccess = () => resolve(anfrage.result === undefined ? standard : anfrage.result);
+    anfrage.onerror = () => reject(anfrage.error);
+  });
+}
+
+async function einstellungSpeichern(schluessel, wert) {
+  const db = await dbOeffnen();
+  return new Promise((resolve, reject) => {
+    const aktion = db.transaction(STORE_EINSTELLUNGEN, 'readwrite');
+    aktion.objectStore(STORE_EINSTELLUNGEN).put(wert, schluessel);
+    aktion.oncomplete = () => resolve();
+    aktion.onerror = () => reject(aktion.error);
   });
 }
