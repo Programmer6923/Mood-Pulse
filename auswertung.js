@@ -1,0 +1,74 @@
+// Rechenfunktionen für Wochen, Monate und Durchschnitte.
+// Sie greifen nur auf die Datumsfunktionen aus app.js zu und berühren die Seite nicht.
+// Wichtig: Tage ohne Eintrag oder ohne gewählte Zahl (stimmung = null) fließen NIE in Durchschnitte ein.
+
+// Montag der Woche, in der "text" liegt
+function montagVon(text) {
+  const wochentag = (textAlsDatum(text).getDay() + 6) % 7;   // Montag = 0 ... Sonntag = 6
+  return tageVerschieben(text, -wochentag);
+}
+
+// Kalenderwoche nach ISO 8601 (Woche 1 ist die mit dem ersten Donnerstag des Jahres)
+function kalenderwoche(text) {
+  const d = textAlsDatum(text);
+  d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));   // Donnerstag derselben Woche
+  const jan4 = new Date(d.getFullYear(), 0, 4);
+  return 1 + Math.round(((d - jan4) / 86400000 - 3 + ((jan4.getDay() + 6) % 7)) / 7);
+}
+
+function ersterVomMonat(text) {
+  return text.slice(0, 8) + '01';
+}
+
+function monatsende(text) {
+  const d = textAlsDatum(text);
+  return datumAlsText(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+}
+
+// Erster Tag des Monats, der "anzahl" Monate vor oder nach dem Monat von "text" liegt
+function monatVerschieben(text, anzahl) {
+  const d = textAlsDatum(text);
+  return datumAlsText(new Date(d.getFullYear(), d.getMonth() + anzahl, 1));
+}
+
+// Durchschnitt pro Kalenderwoche für einen Monat.
+// Pro Woche zählen nur die Tage, die in diesem Monat liegen (die Randwochen sind also verkürzt).
+// start: erster Tag des Monats, eintraege: Einträge des Monats aus der Datenbank.
+// Ergebnis: eine Liste in zeitlicher Reihenfolge mit { montag, von, bis, anzahl, mittel }.
+// "mittel" ist null, wenn die Woche keinen einzigen Wert hat (Lücke im Graphen).
+function wochenMittel(start, eintraege) {
+  const ende = monatsende(start);
+  const gruppen = new Map();   // merkt sich die Einfügereihenfolge, also die zeitliche
+
+  for (let tag = start; tag <= ende; tag = tageVerschieben(tag, 1)) {
+    const montag = montagVon(tag);
+    let g = gruppen.get(montag);
+    if (!g) {
+      g = { montag, von: tag, bis: tag, summe: 0, anzahl: 0 };
+      gruppen.set(montag, g);
+    }
+    g.bis = tag;
+  }
+
+  for (const e of eintraege) {
+    if (e.stimmung === null || e.stimmung === undefined) continue;   // fehlende Tage ignorieren
+    const g = gruppen.get(montagVon(e.datum));
+    if (g && e.datum >= start && e.datum <= ende) {
+      g.summe += e.stimmung;
+      g.anzahl += 1;
+    }
+  }
+
+  return [...gruppen.values()].map(g => ({
+    montag: g.montag,
+    von: g.von,
+    bis: g.bis,
+    anzahl: g.anzahl,
+    mittel: g.anzahl > 0 ? g.summe / g.anzahl : null
+  }));
+}
+
+// Zahl mit einer Nachkommastelle und deutschem Komma, z. B. 6,5
+function mittelText(zahl) {
+  return zahl.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}

@@ -413,3 +413,38 @@ textarea {
 }
 
 #wochenwahl-bereich[hidden], .textknopf[hidden] { display: none; }
+
+/* ---------- Umschalter Woche / Monat ---------- */
+.umschalter {
+  display: flex;
+  gap: 3px;
+  margin-top: 12px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--linie);
+}
+
+.umschalt-knopf {
+  flex: 1;
+  height: 40px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--text-leise);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.umschalt-knopf.aktiv {
+  background: var(--flaeche);
+  color: var(--akzent);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.umschalt-knopf:focus-visible {
+  outline: 2px solid var(--akzent);
+  outline-offset: 2px;
+}
+
+#ansicht-bereich[hidden] { display: none; }

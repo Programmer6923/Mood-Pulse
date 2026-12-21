@@ -1,22 +1,26 @@
 // Tab "Verlauf": Graph mit Chart.js (Datei chart.umd.js liegt im Projektordner, damit es offline läuft).
-// Package 2.2: Wochenansicht (Montag bis Sonntag, Einzeltage, Lücken bei fehlenden Tagen).
-// Monat, Jahr und der Umschalter folgen in 2.3 bis 2.5.
+// Ansichten: Woche (Einzeltage, Package 2.2) und Monat (Durchschnitt pro Woche, Package 2.3).
+// Die Ansicht Jahr folgt in 2.4, der fertige Umschalter in 2.5.
+// Rechenfunktionen stehen in auswertung.js.
 
 const elGraph = document.getElementById('graph');
 const elGraphRahmen = document.getElementById('graph-rahmen');
 const elVerlaufZeitraum = document.getElementById('verlauf-zeitraum');
 const elVerlaufHinweis = document.getElementById('verlauf-hinweis');
-const elWochenwahl = document.getElementById('wochenwahl-bereich');
-const elWocheZurueck = document.getElementById('woche-zurueck');
-const elWocheVor = document.getElementById('woche-vor');
-const elWocheAktuell = document.getElementById('woche-aktuell');
+const elAnsichtBereich = document.getElementById('ansicht-bereich');
+const umschaltKnoepfe = document.querySelectorAll('.umschalt-knopf');
+const elZeitZurueck = document.getElementById('zeit-zurueck');
+const elZeitVor = document.getElementById('zeit-vor');
+const elZeitAktuell = document.getElementById('zeit-aktuell');
 
 // Kurzformen der Wochentage, Woche beginnt am Montag (Sprachumschaltung folgt in Phase 4)
 const WOCHENTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
 let graph = null;
 let verlaufZaehler = 0;
+let ansicht = 'woche';    // 'woche' oder 'monat'
 let wochenStart = null;   // Montag der angezeigten Woche ("JJJJ-MM-TT")
+let monatStart = null;    // erster Tag des angezeigten Monats
 
 // ---------- Hilfsfunktionen ----------
 // Liest eine Farbe aus style.css, damit der Graph zu Hell/Dunkel passt
@@ -28,20 +32,7 @@ function datumKurz(text) {
   return textAlsDatum(text).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-// Montag der Woche, in der "text" liegt
-function montagVon(text) {
-  const wochentag = (textAlsDatum(text).getDay() + 6) % 7;   // Montag = 0 ... Sonntag = 6
-  return tageVerschieben(text, -wochentag);
-}
-
-// Kalenderwoche nach ISO 8601 (Woche 1 ist die mit dem ersten Donnerstag des Jahres)
-function kalenderwoche(text) {
-  const d = textAlsDatum(text);
-  d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));   // Donnerstag derselben Woche
-  const jan4 = new Date(d.getFullYear(), 0, 4);
-  return 1 + Math.round(((d - jan4) / 86400000 - 3 + ((jan4.getDay() + 6) % 7)) / 7);
-}
-
+// z. B. "KW 52: 21. Dez. – 27. Dez. 2026"
 function wochenText(von, bis) {
   const a = textAlsDatum(von);
   const b = textAlsDatum(bis);
@@ -51,22 +42,26 @@ function wochenText(von, bis) {
   return `KW ${kalenderwoche(von)}: ${anfang} – ${datumKurz(bis)}`;
 }
 
+function monatText(start) {
+  return textAlsDatum(start).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+}
+
 function verlaufMeldung(text) {
   elVerlaufHinweis.textContent = text;
   elVerlaufHinweis.hidden = !text;
 }
 
 function verlaufAusblenden(meldung) {
-  elWochenwahl.hidden = true;
+  elAnsichtBereich.hidden = true;
   elGraphRahmen.hidden = true;
   verlaufMeldung(meldung);
 }
 
 // ---------- Graph zeichnen ----------
 // beschriftungen: Text unter der Achse (eine Zeile oder mehrere als Liste),
-// werte: Zahl oder null (null = fehlender Tag, es entsteht eine Lücke),
-// tooltipTitel: Text, der beim Antippen eines Punktes oben steht.
-function graphZeichnen(beschriftungen, werte, tooltipTitel) {
+// werte: Zahl oder null (null = fehlender Wert, es entsteht eine Lücke),
+// tooltipTitel / tooltipText: Texte, die beim Antippen eines Punktes erscheinen.
+function graphZeichnen({ beschriftungen, werte, tooltipTitel, tooltipText }) {
   const akzent = cssFarbe('--akzent');
   const leise = cssFarbe('--text-leise');
   const linie = cssFarbe('--linie');
@@ -85,7 +80,7 @@ function graphZeichnen(beschriftungen, werte, tooltipTitel) {
         pointRadius: 4,
         pointHoverRadius: 6,
         tension: 0.25,
-        spanGaps: false,   // fehlende Tage bleiben Lücken (keine Linie über sie hinweg, kein Wert 0)
+        spanGaps: false,   // fehlende Werte bleiben Lücken (keine Linie über sie hinweg, kein Wert 0)
         clip: false        // Punkte bei 1 und 10 werden nicht am Rand abgeschnitten
       }]
     },
@@ -102,7 +97,7 @@ function graphZeichnen(beschriftungen, werte, tooltipTitel) {
           border: { display: false }
         },
         x: {
-          ticks: { color: leise, maxRotation: 0, autoSkip: false },   // alle 7 Tage beschriften
+          ticks: { color: leise, maxRotation: 0, autoSkip: false },   // alle Beschriftungen zeigen
           grid: { display: false },
           border: { color: linie }
         }
@@ -113,7 +108,7 @@ function graphZeichnen(beschriftungen, werte, tooltipTitel) {
           displayColors: false,
           callbacks: {
             title: items => tooltipTitel[items[0].dataIndex],
-            label: item => `Stimmung: ${item.parsed.y}`
+            label: item => tooltipText[item.dataIndex]
           }
         }
       }
@@ -121,7 +116,76 @@ function graphZeichnen(beschriftungen, werte, tooltipTitel) {
   });
 }
 
-// ---------- Wochenansicht ----------
+// ---------- Datenmodelle der Ansichten ----------
+// Jede Ansicht liefert alles, was zum Zeichnen und für die Bedienelemente nötig ist.
+
+async function wochenModell(heute) {
+  const ersteWoche = montagVon(STARTDATUM);
+  const aktuelleWoche = montagVon(heute);
+  if (wochenStart === null || wochenStart < ersteWoche || wochenStart > aktuelleWoche) {
+    wochenStart = aktuelleWoche;   // Standard: die aktuelle Woche
+  }
+
+  const tage = [];
+  for (let i = 0; i < 7; i++) tage.push(tageVerschieben(wochenStart, i));
+  const ende = tage[6];
+
+  const eintraege = await eintraegeLesen(wochenStart, ende);
+  const stimmungen = new Map(eintraege.map(e => [e.datum, e.stimmung]));
+  // Tage ohne Eintrag oder ohne gewählte Zahl werden null (Lücke), nie 0
+  const werte = tage.map(t => (stimmungen.has(t) ? stimmungen.get(t) : null));
+  const text = wochenText(wochenStart, ende);
+
+  return {
+    zeitraum: text,
+    zurueckGesperrt: wochenStart <= ersteWoche,
+    vorGesperrt: wochenStart >= aktuelleWoche,
+    aktuellText: wochenStart === aktuelleWoche ? null : 'Zur aktuellen Woche',
+    beschriftungen: tage.map((t, i) => [WOCHENTAGE[i], `${t.slice(8)}.`]),   // z. B. ["Mo", "21."]
+    werte,
+    tooltipTitel: tage.map(datumLesbar),
+    tooltipText: werte.map(w => (w === null ? [] : [`Stimmung: ${w}`])),
+    aria: `Stimmung von 1 bis 10, ${text}: ` +
+      tage.map((t, i) => `${WOCHENTAGE[i]} ${werte[i] === null ? 'kein Eintrag' : werte[i]}`).join(', '),
+    leerMeldung: 'In dieser Woche gibt es noch keine Stimmungseinträge.'
+  };
+}
+
+async function monatsModell(heute) {
+  const ersterMonat = ersterVomMonat(STARTDATUM);
+  const aktuellerMonat = ersterVomMonat(heute);
+  if (monatStart === null || monatStart < ersterMonat || monatStart > aktuellerMonat) {
+    monatStart = aktuellerMonat;   // Standard: der aktuelle Monat
+  }
+
+  const eintraege = await eintraegeLesen(monatStart, monatsende(monatStart));
+  const wochen = wochenMittel(monatStart, eintraege);   // Durchschnitt pro Woche, leere Tage ignoriert
+  const text = monatText(monatStart);
+
+  return {
+    zeitraum: text,
+    zurueckGesperrt: monatStart <= ersterMonat,
+    vorGesperrt: monatStart >= aktuellerMonat,
+    aktuellText: monatStart === aktuellerMonat ? null : 'Zum aktuellen Monat',
+    // z. B. ["KW 49", "1.–6."]: der Datumsbereich zeigt, welche Tage dieses Monats in der Woche stehen
+    beschriftungen: wochen.map(w => {
+      const a = Number(w.von.slice(8));
+      const b = Number(w.bis.slice(8));
+      return [`KW ${kalenderwoche(w.montag)}`, a === b ? `${a}.` : `${a}.–${b}.`];
+    }),
+    werte: wochen.map(w => w.mittel),
+    tooltipTitel: wochen.map(w => wochenText(w.von, w.bis)),
+    tooltipText: wochen.map(w => (w.mittel === null ? [] : [
+      `Ø Stimmung: ${mittelText(w.mittel)}`,
+      `aus ${w.anzahl} ${w.anzahl === 1 ? 'Eintrag' : 'Einträgen'}`
+    ])),
+    aria: `Durchschnittliche Stimmung pro Woche, ${text}: ` +
+      wochen.map(w => `KW ${kalenderwoche(w.montag)} ${w.mittel === null ? 'kein Eintrag' : mittelText(w.mittel)}`).join(', '),
+    leerMeldung: 'In diesem Monat gibt es noch keine Stimmungseinträge.'
+  };
+}
+
+// ---------- Anzeige ----------
 async function verlaufAktualisieren() {
   const lauf = ++verlaufZaehler;
 
@@ -136,26 +200,16 @@ async function verlaufAktualisieren() {
     return;
   }
 
-  // Welche Woche? Standard: die aktuelle. Nie vor der Startwoche und nie nach der aktuellen.
-  const ersteWoche = montagVon(STARTDATUM);
-  const aktuelleWoche = montagVon(heute);
-  if (wochenStart === null || wochenStart < ersteWoche || wochenStart > aktuelleWoche) {
-    wochenStart = aktuelleWoche;
-  }
+  elAnsichtBereich.hidden = false;
+  umschaltKnoepfe.forEach(k => {
+    const aktiv = k.dataset.ansicht === ansicht;
+    k.classList.toggle('aktiv', aktiv);
+    k.setAttribute('aria-pressed', aktiv);
+  });
 
-  const tage = [];
-  for (let i = 0; i < 7; i++) tage.push(tageVerschieben(wochenStart, i));
-  const wochenEnde = tage[6];
-
-  elWochenwahl.hidden = false;
-  elWocheZurueck.disabled = wochenStart <= ersteWoche;
-  elWocheVor.disabled = wochenStart >= aktuelleWoche;
-  elWocheAktuell.hidden = wochenStart === aktuelleWoche;
-  elVerlaufZeitraum.textContent = wochenText(wochenStart, wochenEnde);
-
-  let eintraege;
+  let modell;
   try {
-    eintraege = await eintraegeLesen(wochenStart, wochenEnde);
+    modell = ansicht === 'monat' ? await monatsModell(heute) : await wochenModell(heute);
   } catch (fehler) {
     console.error(fehler);
     elGraphRahmen.hidden = true;
@@ -164,34 +218,38 @@ async function verlaufAktualisieren() {
   }
   if (lauf !== verlaufZaehler) return;   // inzwischen wurde neu geladen
 
-  const stimmungen = new Map(eintraege.map(e => [e.datum, e.stimmung]));
-  // Tage ohne Eintrag oder ohne gewählte Zahl werden null (Lücke), nie 0
-  const werte = tage.map(t => (stimmungen.has(t) ? stimmungen.get(t) : null));
+  elVerlaufZeitraum.textContent = modell.zeitraum;
+  elZeitZurueck.disabled = modell.zurueckGesperrt;
+  elZeitVor.disabled = modell.vorGesperrt;
+  elZeitAktuell.hidden = modell.aktuellText === null;
+  if (modell.aktuellText !== null) elZeitAktuell.textContent = modell.aktuellText;
 
   elGraphRahmen.hidden = false;
-  graphZeichnen(
-    tage.map((t, i) => [WOCHENTAGE[i], `${t.slice(8)}.`]),   // z. B. ["Mo", "21."] in zwei Zeilen
-    werte,
-    tage.map(datumLesbar)
-  );
+  graphZeichnen(modell);
+  elGraph.setAttribute('aria-label', modell.aria);   // Text für Screenreader
 
-  // Für Screenreader: Werte der Woche als Text
-  elGraph.setAttribute('aria-label',
-    `Stimmung von 1 bis 10, ${wochenText(wochenStart, wochenEnde)}: ` +
-    tage.map((t, i) => `${WOCHENTAGE[i]} ${werte[i] === null ? 'kein Eintrag' : werte[i]}`).join(', '));
-
-  const anzahlWerte = werte.filter(w => w !== null).length;
-  verlaufMeldung(anzahlWerte === 0 ? 'In dieser Woche gibt es noch keine Stimmungseinträge.' : '');
+  const gibtWerte = modell.werte.some(w => w !== null);
+  verlaufMeldung(gibtWerte ? '' : modell.leerMeldung);
 }
 
-function wocheVerschieben(anzahlWochen) {
-  wochenStart = tageVerschieben(wochenStart, 7 * anzahlWochen);
+// ---------- Bedienung ----------
+umschaltKnoepfe.forEach(knopf => {
+  knopf.addEventListener('click', () => {
+    ansicht = knopf.dataset.ansicht;
+    verlaufAktualisieren();
+  });
+});
+
+function zeitVerschieben(richtung) {   // -1 = zurück, 1 = vor
+  if (ansicht === 'monat') monatStart = monatVerschieben(monatStart, richtung);
+  else wochenStart = tageVerschieben(wochenStart, 7 * richtung);
   verlaufAktualisieren();
 }
 
-elWocheZurueck.addEventListener('click', () => wocheVerschieben(-1));
-elWocheVor.addEventListener('click', () => wocheVerschieben(1));
-elWocheAktuell.addEventListener('click', () => {
-  wochenStart = null;   // wird in verlaufAktualisieren auf die aktuelle Woche gesetzt
+elZeitZurueck.addEventListener('click', () => zeitVerschieben(-1));
+elZeitVor.addEventListener('click', () => zeitVerschieben(1));
+elZeitAktuell.addEventListener('click', () => {
+  // null wird beim Aktualisieren wieder auf die aktuelle Woche bzw. den aktuellen Monat gesetzt
+  if (ansicht === 'monat') monatStart = null; else wochenStart = null;
   verlaufAktualisieren();
 });

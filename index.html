@@ -67,13 +67,17 @@
     <!-- Tab 2: Verlauf -->
     <section id="tab-verlauf" class="tab">
       <h1>Verlauf</h1>
-      <div id="wochenwahl-bereich">
-        <div class="zeitraumwahl">
-          <button type="button" id="woche-zurueck" class="pfeil" aria-label="Vorherige Woche">‹</button>
-          <p id="verlauf-zeitraum" class="zeitraum" aria-live="polite"></p>
-          <button type="button" id="woche-vor" class="pfeil" aria-label="Nächste Woche">›</button>
+      <div id="ansicht-bereich">
+        <div class="umschalter" role="group" aria-label="Zeitraum wählen">
+          <button type="button" class="umschalt-knopf aktiv" data-ansicht="woche" aria-pressed="true">Woche</button>
+          <button type="button" class="umschalt-knopf" data-ansicht="monat" aria-pressed="false">Monat</button>
         </div>
-        <button type="button" id="woche-aktuell" class="textknopf" hidden>Zur aktuellen Woche</button>
+        <div class="zeitraumwahl">
+          <button type="button" id="zeit-zurueck" class="pfeil" aria-label="Zurück">‹</button>
+          <p id="verlauf-zeitraum" class="zeitraum" aria-live="polite"></p>
+          <button type="button" id="zeit-vor" class="pfeil" aria-label="Vor">›</button>
+        </div>
+        <button type="button" id="zeit-aktuell" class="textknopf" hidden></button>
       </div>
       <div id="graph-rahmen" class="graph-rahmen">
         <canvas id="graph" role="img" aria-label="Liniendiagramm deiner Stimmung von 1 bis 10"></canvas>
@@ -97,6 +101,7 @@
   <script src="chart.umd.js"></script>
   <script src="db.js"></script>
   <script src="app.js"></script>
+  <script src="auswertung.js"></script>
   <script src="verlauf.js"></script>
 </body>
 </html>
