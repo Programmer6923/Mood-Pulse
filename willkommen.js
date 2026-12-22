@@ -8,6 +8,7 @@ const elNameFeld = document.getElementById('name-feld');
 const elNameWeiter = document.getElementById('name-weiter');
 const elNameFehler = document.getElementById('name-fehler');
 const elBegruessung = document.getElementById('begruessung');
+const elBegruessungszeile = document.getElementById('begruessungszeile');
 const elHauptbereich = document.querySelector('main');
 const elTableiste = document.querySelector('.tabbar');
 
@@ -20,11 +21,13 @@ const BEGRUESSUNG = 'Schön, dass du da bist';
 // textContent statt innerHTML, damit ein eingegebener Name nie als Code gelesen wird.
 function begruessungAktualisieren() {
   if (nutzerName === null) {
-    elBegruessung.hidden = true;
-    return;
+    elBegruessungszeile.hidden = true;
+  } else {
+    elBegruessung.textContent = `${BEGRUESSUNG}, ${nutzerName}`;
+    elBegruessungszeile.hidden = false;
   }
-  elBegruessung.textContent = `${BEGRUESSUNG}, ${nutzerName}`;
-  elBegruessung.hidden = false;
+  // Der Kreis neben der Begrüßung zeigt das Foto oder den Anfangsbuchstaben (profil.js)
+  if (typeof avatarAktualisieren === 'function') avatarAktualisieren();
 }
 
 function willkommenZeigen() {

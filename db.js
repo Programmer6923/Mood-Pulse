@@ -110,3 +110,14 @@ async function einstellungSpeichern(schluessel, wert) {
     aktion.onerror = () => reject(aktion.error);
   });
 }
+
+// Entfernt eine Einstellung ganz (z. B. das Profilbild)
+async function einstellungLoeschen(schluessel) {
+  const db = await dbOeffnen();
+  return new Promise((resolve, reject) => {
+    const aktion = db.transaction(STORE_EINSTELLUNGEN, 'readwrite');
+    aktion.objectStore(STORE_EINSTELLUNGEN).delete(schluessel);
+    aktion.oncomplete = () => resolve();
+    aktion.onerror = () => reject(aktion.error);
+  });
+}

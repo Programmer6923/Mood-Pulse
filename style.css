@@ -585,3 +585,51 @@ textarea {
   overflow-wrap: anywhere;   /* sehr lange Namen brechen um */
 }
 .begruessung[hidden] { display: none; }
+
+/* ---------- Begrüßungszeile, Avatar und Profil ---------- */
+.begruessungszeile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.begruessungszeile[hidden] { display: none; }
+.begruessung { margin: 0; }
+
+.avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--akzent);
+  color: var(--hintergrund);
+  font-family: var(--schrift-titel);
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.avatar-gross { width: 96px; height: 96px; font-size: 2.6rem; }
+
+.profil-zeile { display: flex; align-items: center; gap: 20px; }
+.profil-aktionen { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.profil-aktionen .textknopf { margin-top: 0; }
+
+.nebenknopf {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: var(--flaeche);
+  color: var(--akzent);
+  font: inherit;
+  font-weight: 600;
+}
+.nebenknopf:focus-visible {
+  outline: 2px solid var(--akzent);
+  outline-offset: 2px;
+}

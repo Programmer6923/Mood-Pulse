@@ -18,7 +18,10 @@
   <main>
     <!-- Tab 1: Heute -->
     <section id="tab-heute" class="tab aktiv">
-      <p id="begruessung" class="begruessung" hidden></p>
+      <div id="begruessungszeile" class="begruessungszeile" hidden>
+        <div id="avatar-klein" class="avatar" aria-hidden="true"></div>
+        <p id="begruessung" class="begruessung"></p>
+      </div>
       <h1 id="heute-titel">Heute</h1>
 
       <div id="tagwahl-bereich">
@@ -96,7 +99,19 @@
     <!-- Tab 3: Einstellungen -->
     <section id="tab-einstellungen" class="tab">
       <h1>Einstellungen</h1>
-      <p class="platzhalter">Hier kommen in Phase 3 und 4 Name, Profilbild, Design, Schrift und Sprache hin.</p>
+      <div class="profil">
+        <h2 id="profil-titel">Profil</h2>
+        <div class="profil-zeile">
+          <div id="avatar-gross" class="avatar avatar-gross" role="img" aria-label="Profilbild"></div>
+          <div class="profil-aktionen">
+            <button type="button" id="bild-waehlen" class="nebenknopf">Foto auswählen</button>
+            <button type="button" id="bild-entfernen" class="textknopf" hidden>Foto entfernen</button>
+          </div>
+        </div>
+        <p id="bild-meldung" class="status" role="status"></p>
+        <input type="file" id="bild-datei" accept="image/*" hidden>
+      </div>
+      <p class="platzhalter">Hier kommen in Package 3.4 die Namensänderung und in Phase 4 Design, Schrift und Sprache hin.</p>
     </section>
   </main>
 
@@ -125,5 +140,6 @@
   <script src="auswertung.js"></script>
   <script src="verlauf.js"></script>
   <script src="willkommen.js"></script>
+  <script src="profil.js"></script>
 </body>
 </html>

@@ -129,3 +129,22 @@ function monatInJahr(monatStart, jahr, ersterMonat, aktuellerMonat) {
 function nameBereinigen(text) {
   return String(text).replace(/\s+/g, ' ').trim();
 }
+
+// ---------- Profilbild (Package 3.3) ----------
+// Größtes zentriertes Quadrat in einem Bild: Startpunkt (sx, sy) und Seitenlänge in Pixeln.
+function quadratAusschnitt(breite, hoehe) {
+  const seite = Math.min(breite, hoehe);
+  return {
+    sx: Math.floor((breite - seite) / 2),
+    sy: Math.floor((hoehe - seite) / 2),
+    seite
+  };
+}
+
+// Erster Buchstabe des Namens in Großbuchstaben, für den Kreis ohne Foto.
+// Array.from zählt auch Emojis als ein Zeichen. Ohne Namen kommt ein Punkt.
+function anfangsbuchstabe(name) {
+  const text = name === null || name === undefined ? '' : nameBereinigen(name);
+  const erstes = Array.from(text)[0];
+  return erstes ? erstes.toLocaleUpperCase('de-DE') : '•';
+}
