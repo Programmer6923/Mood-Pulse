@@ -1,16 +1,31 @@
 // Erster Start: Die App fragt nach dem Namen (Package 3.1).
 // Der Name steht in der Datenbank unter der Einstellung "name". Solange keiner gespeichert ist,
-// liegt die Namensabfrage über der App. Die Begrüßung mit dem Namen kommt in Package 3.2.
+// liegt die Namensabfrage über der App. Mit dem Namen wird oben im Heute-Tab begrüßt (Package 3.2).
 
 const elWillkommen = document.getElementById('willkommen');
 const elWillkommenFormular = document.getElementById('willkommen-formular');
 const elNameFeld = document.getElementById('name-feld');
 const elNameWeiter = document.getElementById('name-weiter');
 const elNameFehler = document.getElementById('name-fehler');
+const elBegruessung = document.getElementById('begruessung');
 const elHauptbereich = document.querySelector('main');
 const elTableiste = document.querySelector('.tabbar');
 
 let nutzerName = null;   // der gespeicherte Name, solange keiner da ist: null
+
+// Der Text der Begrüßung. Der Name wird mit Komma angehängt (Übersetzung folgt in Phase 4).
+const BEGRUESSUNG = 'Schön, dass du da bist';
+
+// Zeigt die Begrüßung mit dem aktuellen Namen. Ohne Namen bleibt sie ausgeblendet.
+// textContent statt innerHTML, damit ein eingegebener Name nie als Code gelesen wird.
+function begruessungAktualisieren() {
+  if (nutzerName === null) {
+    elBegruessung.hidden = true;
+    return;
+  }
+  elBegruessung.textContent = `${BEGRUESSUNG}, ${nutzerName}`;
+  elBegruessung.hidden = false;
+}
 
 function willkommenZeigen() {
   elWillkommen.hidden = false;
@@ -42,6 +57,7 @@ elWillkommenFormular.addEventListener('submit', async ereignis => {
   try {
     await einstellungSpeichern('name', name);
     nutzerName = name;
+    begruessungAktualisieren();
     willkommenSchliessen();
   } catch (fehler) {
     console.error(fehler);
@@ -54,7 +70,8 @@ async function namePruefen() {
   try {
     const gespeichert = await einstellungLesen('name', null);
     if (typeof gespeichert === 'string' && nameBereinigen(gespeichert) !== '') {
-      nutzerName = gespeichert;   // Name vorhanden: nichts zu fragen, die App bleibt wie sie ist
+      nutzerName = gespeichert;   // Name vorhanden: nichts zu fragen, die App begrüßt mit dem Namen
+      begruessungAktualisieren();
     } else {
       willkommenZeigen();
     }

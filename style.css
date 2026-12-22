@@ -575,3 +575,13 @@ textarea {
   background: var(--linie);
   color: var(--text-leise);
 }
+
+/* ---------- Begrüßung ---------- */
+.begruessung {
+  margin: 0 0 6px;
+  font-family: var(--schrift-titel);
+  font-size: 1.15rem;
+  color: var(--akzent);
+  overflow-wrap: anywhere;   /* sehr lange Namen brechen um */
+}
+.begruessung[hidden] { display: none; }
