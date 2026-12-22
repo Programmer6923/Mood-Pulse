@@ -123,3 +123,9 @@ function monatInJahr(monatStart, jahr, ersterMonat, aktuellerMonat) {
   const d = textAlsDatum(monatStart);
   return begrenzen(datumAlsText(new Date(jahr, d.getMonth(), 1)), ersterMonat, aktuellerMonat);
 }
+
+// ---------- Name (Phase 3) ----------
+// Entfernt Leerzeichen am Anfang und Ende und ersetzt mehrfache Leerzeichen durch eines.
+function nameBereinigen(text) {
+  return String(text).replace(/\s+/g, ' ').trim();
+}

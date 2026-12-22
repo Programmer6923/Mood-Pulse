@@ -105,11 +105,24 @@
     <button class="tabknopf" data-ziel="tab-einstellungen">Einstellungen</button>
   </nav>
 
+  <!-- Namensabfrage beim ersten Start (Package 3.1) -->
+  <div id="willkommen" class="willkommen" role="dialog" aria-modal="true" aria-labelledby="willkommen-titel" hidden>
+    <form id="willkommen-formular" class="willkommen-karte">
+      <h1 id="willkommen-titel">Willkommen bei Mood Pulse</h1>
+      <p class="willkommen-text">Wie darf ich dich nennen? Dein Name bleibt auf diesem Gerät und erscheint nur in der Begrüßung.</p>
+      <label for="name-feld" class="name-label">Dein Name</label>
+      <input id="name-feld" class="name-feld" type="text" maxlength="40" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" spellcheck="false">
+      <p id="name-fehler" class="name-fehler" role="alert"></p>
+      <button type="submit" id="name-weiter" class="hauptknopf" disabled>Los geht's</button>
+    </form>
+  </div>
+
   <script src="chart.umd.js"></script>
   <script src="db.js"></script>
   <script src="datum.js"></script>
   <script src="app.js"></script>
   <script src="auswertung.js"></script>
   <script src="verlauf.js"></script>
+  <script src="willkommen.js"></script>
 </body>
 </html>
