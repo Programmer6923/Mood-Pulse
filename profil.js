@@ -117,3 +117,46 @@ einstellungLesen('profilbild', null)
   .then(wert => { if (typeof wert === 'string' && wert.startsWith('data:image/')) profilbild = wert; })
   .catch(fehler => console.error(fehler))
   .finally(avatarAktualisieren);
+
+// ---------- Name ändern (Package 3.4) ----------
+const elNameFormular = document.getElementById('name-formular');
+const elNameAendernFeld = document.getElementById('name-aendern-feld');
+const elNameAendernSpeichern = document.getElementById('name-aendern-speichern');
+const elNameAendernMeldung = document.getElementById('name-aendern-meldung');
+let nameMeldungTimer = null;
+
+function nameMeldung(text) {
+  elNameAendernMeldung.textContent = text;
+  clearTimeout(nameMeldungTimer);
+  if (text) nameMeldungTimer = setTimeout(() => { elNameAendernMeldung.textContent = ''; }, 3000);
+}
+
+// Zeigt den gespeicherten Namen im Feld (willkommen.js ruft das auf, wenn der Name geladen oder geändert wurde)
+function nameFeldAktualisieren() {
+  elNameAendernFeld.value = nutzerName === null ? '' : nutzerName;
+  elNameAendernSpeichern.disabled = true;
+}
+
+// Speichern ist nur möglich, wenn der Name nicht leer ist und sich vom gespeicherten unterscheidet
+function nameAenderungPruefen() {
+  const name = nameBereinigen(elNameAendernFeld.value);
+  elNameAendernSpeichern.disabled = name === '' || name === nutzerName;
+}
+elNameAendernFeld.addEventListener('input', nameAenderungPruefen);
+
+// Gilt für den Knopf und für die Eingabetaste auf der Tastatur
+elNameFormular.addEventListener('submit', async ereignis => {
+  ereignis.preventDefault();
+  const name = nameBereinigen(elNameAendernFeld.value);
+  if (name === '' || name === nutzerName) return;
+
+  elNameAendernSpeichern.disabled = true;   // Doppelt-Tippen verhindern
+  try {
+    await nameSpeichern(name);              // aktualisiert Begrüßung, Kreis und dieses Feld
+    nameMeldung('Name gespeichert');
+  } catch (fehler) {
+    console.error(fehler);
+    nameMeldung('Der Name konnte nicht gespeichert werden. Bitte versuche es noch einmal.');
+    nameAenderungPruefen();
+  }
+});

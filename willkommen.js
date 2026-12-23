@@ -28,6 +28,16 @@ function begruessungAktualisieren() {
   }
   // Der Kreis neben der Begrüßung zeigt das Foto oder den Anfangsbuchstaben (profil.js)
   if (typeof avatarAktualisieren === 'function') avatarAktualisieren();
+  // Das Namensfeld in den Einstellungen zeigt den gespeicherten Namen (profil.js)
+  if (typeof nameFeldAktualisieren === 'function') nameFeldAktualisieren();
+}
+
+// Speichert den Namen und aktualisiert Begrüßung, Kreis und das Namensfeld in den Einstellungen.
+// Wird von der Namensabfrage und von den Einstellungen genutzt. Bei einem Fehler bleibt alles beim Alten.
+async function nameSpeichern(name) {
+  await einstellungSpeichern('name', name);
+  nutzerName = name;
+  begruessungAktualisieren();
 }
 
 function willkommenZeigen() {
@@ -58,9 +68,7 @@ elWillkommenFormular.addEventListener('submit', async ereignis => {
 
   elNameWeiter.disabled = true;   // Doppelt-Tippen verhindern
   try {
-    await einstellungSpeichern('name', name);
-    nutzerName = name;
-    begruessungAktualisieren();
+    await nameSpeichern(name);
     willkommenSchliessen();
   } catch (fehler) {
     console.error(fehler);

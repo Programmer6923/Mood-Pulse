@@ -633,3 +633,9 @@ textarea {
   outline: 2px solid var(--akzent);
   outline-offset: 2px;
 }
+
+/* ---------- Name ändern in den Einstellungen ---------- */
+.name-aendern { margin-top: 24px; }
+.name-zeile { display: flex; gap: 8px; align-items: stretch; }
+.name-zeile .name-feld { flex: 1; min-width: 0; }
+.nebenknopf:disabled { color: var(--text-leise); opacity: 0.6; }

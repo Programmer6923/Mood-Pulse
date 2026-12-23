@@ -110,8 +110,17 @@
         </div>
         <p id="bild-meldung" class="status" role="status"></p>
         <input type="file" id="bild-datei" accept="image/*" hidden>
+
+        <form id="name-formular" class="name-aendern">
+          <label for="name-aendern-feld" class="name-label">Dein Name</label>
+          <div class="name-zeile">
+            <input id="name-aendern-feld" class="name-feld" type="text" maxlength="40" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" spellcheck="false">
+            <button type="submit" id="name-aendern-speichern" class="nebenknopf" disabled>Speichern</button>
+          </div>
+          <p id="name-aendern-meldung" class="status" role="status"></p>
+        </form>
       </div>
-      <p class="platzhalter">Hier kommen in Package 3.4 die Namensänderung und in Phase 4 Design, Schrift und Sprache hin.</p>
+      <p class="platzhalter">Hier kommen in Phase 4 Design, Schriftgröße und Sprache hin.</p>
     </section>
   </main>
 
