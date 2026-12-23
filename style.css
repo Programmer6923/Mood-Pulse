@@ -16,8 +16,10 @@
   --tabbar-hoehe: 64px;
 }
 
+/* Dunkel: entweder automatisch (iPhone steht auf Dunkel und die App auf "System")
+   oder fest gewählt (data-theme="dunkel"). Mit data-theme="hell" bleibt es immer hell. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="hell"]) {
     --hintergrund: #0F1C20;
     --flaeche: #172A2F;
     --text: #E4EEF0;
@@ -26,6 +28,19 @@
     --linie: #264047;
   }
 }
+:root[data-theme="dunkel"] {
+  --hintergrund: #0F1C20;
+  --flaeche: #172A2F;
+  --text: #E4EEF0;
+  --text-leise: #93ADB2;
+  --akzent: #5FB4BE;
+  --linie: #264047;
+}
+
+/* Auch Eingabefelder, Scrollleisten und Auswahlfenster des Browsers folgen dem Design */
+:root { color-scheme: light dark; }
+:root[data-theme="hell"] { color-scheme: light; }
+:root[data-theme="dunkel"] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
 
@@ -424,7 +439,8 @@ textarea {
   background: var(--linie);
 }
 
-.umschalt-knopf {
+.umschalt-knopf,
+.auswahl-knopf {
   flex: 1;
   height: 40px;
   border: 0;
@@ -435,14 +451,16 @@ textarea {
   font-size: 0.95rem;
 }
 
-.umschalt-knopf.aktiv {
+.umschalt-knopf.aktiv,
+.auswahl-knopf.aktiv {
   background: var(--flaeche);
   color: var(--akzent);
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 
-.umschalt-knopf:focus-visible {
+.umschalt-knopf:focus-visible,
+.auswahl-knopf:focus-visible {
   outline: 2px solid var(--akzent);
   outline-offset: 2px;
 }
@@ -557,7 +575,8 @@ textarea {
   font-size: 0.9rem;
   color: #B3261E;
 }
-@media (prefers-color-scheme: dark) { .name-fehler { color: #FF8A80; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="hell"]) .name-fehler { color: #FF8A80; } }
+:root[data-theme="dunkel"] .name-fehler { color: #FF8A80; }
 
 .hauptknopf {
   display: block;
@@ -639,3 +658,20 @@ textarea {
 .name-zeile { display: flex; gap: 8px; align-items: stretch; }
 .name-zeile .name-feld { flex: 1; min-width: 0; }
 .nebenknopf:disabled { color: var(--text-leise); opacity: 0.6; }
+
+/* ---------- Einstellungen: Gruppen ---------- */
+.einstellung-gruppe {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: var(--flaeche);
+}
+.einstellung-gruppe h2 { margin: 0 0 14px; }
+.einstellung-gruppe .name-feld,
+.einstellung-gruppe .nebenknopf { background: var(--hintergrund); }
+.einstellung-gruppe .umschalter { margin-top: 0; }
+
+.einstellung-name { margin: 0 0 8px; font-weight: 600; }
+.einstellung-hilfe { margin: 8px 0 0; font-size: 0.85rem; color: var(--text-leise); }
+.einstellung-hinweis { margin: 24px 4px 0; font-size: 0.85rem; color: var(--text-leise); }

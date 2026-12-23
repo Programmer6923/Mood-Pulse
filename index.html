@@ -11,6 +11,15 @@
   <meta name="apple-mobile-web-app-title" content="Mood Pulse">
   <meta name="theme-color" content="#1F6F78">
 
+  <!-- Gewähltes Design sofort anwenden, damit beim Start nichts kurz in der falschen Farbe aufblitzt.
+       Die Einstellung selbst liegt in der Datenbank, hier steht nur eine schnelle Kopie davon (einstellungen.js). -->
+  <script>
+    try {
+      var design = localStorage.getItem('design');
+      if (design === 'hell' || design === 'dunkel') document.documentElement.setAttribute('data-theme', design);
+    } catch (fehler) {}
+  </script>
+
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -99,7 +108,7 @@
     <!-- Tab 3: Einstellungen -->
     <section id="tab-einstellungen" class="tab">
       <h1>Einstellungen</h1>
-      <div class="profil">
+      <section class="einstellung-gruppe profil" aria-labelledby="profil-titel">
         <h2 id="profil-titel">Profil</h2>
         <div class="profil-zeile">
           <div id="avatar-gross" class="avatar avatar-gross" role="img" aria-label="Profilbild"></div>
@@ -119,8 +128,21 @@
           </div>
           <p id="name-aendern-meldung" class="status" role="status"></p>
         </form>
-      </div>
-      <p class="platzhalter">Hier kommen in Phase 4 Design, Schriftgröße und Sprache hin.</p>
+      </section>
+
+      <section class="einstellung-gruppe" aria-labelledby="darstellung-titel">
+        <h2 id="darstellung-titel">Darstellung</h2>
+        <p id="design-name" class="einstellung-name">Design</p>
+        <div class="umschalter" role="group" aria-labelledby="design-name">
+          <button type="button" class="auswahl-knopf" data-design="system" aria-pressed="false">System</button>
+          <button type="button" class="auswahl-knopf" data-design="hell" aria-pressed="false">Hell</button>
+          <button type="button" class="auswahl-knopf" data-design="dunkel" aria-pressed="false">Dunkel</button>
+        </div>
+        <p class="einstellung-hilfe">„System" folgt der Einstellung deines iPhones.</p>
+        <p id="design-meldung" class="status" role="status"></p>
+      </section>
+
+      <p class="einstellung-hinweis">Deine Einträge, dein Name und dein Foto bleiben auf diesem Gerät. Es wird nichts hochgeladen.</p>
     </section>
   </main>
 
@@ -150,5 +172,6 @@
   <script src="verlauf.js"></script>
   <script src="willkommen.js"></script>
   <script src="profil.js"></script>
+  <script src="einstellungen.js"></script>
 </body>
 </html>
