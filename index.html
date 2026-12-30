@@ -11,12 +11,15 @@
   <meta name="apple-mobile-web-app-title" content="Mood Pulse">
   <meta name="theme-color" content="#1F6F78">
 
-  <!-- Gewähltes Design sofort anwenden, damit beim Start nichts kurz in der falschen Farbe aufblitzt.
-       Die Einstellung selbst liegt in der Datenbank, hier steht nur eine schnelle Kopie davon (einstellungen.js). -->
+  <!-- Gewähltes Design und gewählte Schriftgröße sofort anwenden, damit beim Start nichts kurz in der
+       falschen Farbe oder Größe aufblitzt. Die Einstellungen selbst liegen in der Datenbank, hier stehen
+       nur schnelle Kopien davon (einstellungen.js). -->
   <script>
     try {
       var design = localStorage.getItem('design');
       if (design === 'hell' || design === 'dunkel') document.documentElement.setAttribute('data-theme', design);
+      var schrift = localStorage.getItem('schrift');
+      if (schrift === 'klein' || schrift === 'gross' || schrift === 'sehrgross') document.documentElement.setAttribute('data-schrift', schrift);
     } catch (fehler) {}
   </script>
 
@@ -140,6 +143,16 @@
         </div>
         <p class="einstellung-hilfe">„System" folgt der Einstellung deines iPhones.</p>
         <p id="design-meldung" class="status" role="status"></p>
+
+        <p id="schrift-name" class="einstellung-name einstellung-abstand">Schriftgröße</p>
+        <div class="umschalter" role="group" aria-labelledby="schrift-name">
+          <button type="button" class="auswahl-knopf" data-schrift="klein" aria-label="Klein" aria-pressed="false"><span class="buchstabe a-1" aria-hidden="true">A</span></button>
+          <button type="button" class="auswahl-knopf" data-schrift="normal" aria-label="Normal" aria-pressed="false"><span class="buchstabe a-2" aria-hidden="true">A</span></button>
+          <button type="button" class="auswahl-knopf" data-schrift="gross" aria-label="Groß" aria-pressed="false"><span class="buchstabe a-3" aria-hidden="true">A</span></button>
+          <button type="button" class="auswahl-knopf" data-schrift="sehrgross" aria-label="Sehr groß" aria-pressed="false"><span class="buchstabe a-4" aria-hidden="true">A</span></button>
+        </div>
+        <p class="einstellung-hilfe">Die Schrift in der ganzen App ändert sich sofort.</p>
+        <p id="schrift-meldung" class="status" role="status"></p>
       </section>
 
       <p class="einstellung-hinweis">Deine Einträge, dein Name und dein Foto bleiben auf diesem Gerät. Es wird nichts hochgeladen.</p>

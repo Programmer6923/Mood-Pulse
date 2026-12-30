@@ -92,7 +92,7 @@ h1 {
   background: none;
   color: var(--text-leise);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: min(0.9rem, 16px);
   /* Anzeige des aktiven Tabs: ein Strich oben, wie ein Pegelstand */
   border-top: 3px solid transparent;
   margin-top: -1px;
@@ -228,7 +228,7 @@ textarea {
   background: var(--flaeche);
   color: var(--text);
   font: inherit;
-  font-size: 1rem;   /* mind. 16px, sonst zoomt iOS beim Tippen hinein */
+  font-size: max(1rem, 16px);   /* mind. 16px, sonst zoomt iOS beim Tippen hinein */
   resize: vertical;
 }
 
@@ -561,7 +561,7 @@ textarea {
   background: var(--flaeche);
   color: var(--text);
   font: inherit;
-  font-size: 1rem;   /* mind. 16px, sonst zoomt iOS beim Tippen hinein */
+  font-size: max(1rem, 16px);   /* mind. 16px, sonst zoomt iOS beim Tippen hinein */
 }
 .name-feld:focus-visible,
 .hauptknopf:focus-visible {
@@ -675,3 +675,19 @@ textarea {
 .einstellung-name { margin: 0 0 8px; font-weight: 600; }
 .einstellung-hilfe { margin: 8px 0 0; font-size: 0.85rem; color: var(--text-leise); }
 .einstellung-hinweis { margin: 24px 4px 0; font-size: 0.85rem; color: var(--text-leise); }
+
+/* ---------- Schriftgröße (Package 4.3) ----------
+   Alle Texte sind in rem angegeben und wachsen mit dieser Basisgröße. "Normal" ist der Standard (17 px). */
+:root[data-schrift="klein"] { --schrift-basis: 15px; }
+:root[data-schrift="gross"] { --schrift-basis: 19px; }
+:root[data-schrift="sehrgross"] { --schrift-basis: 21px; }
+
+.einstellung-abstand { margin-top: 20px; }
+
+/* Knöpfe mit einem "A" in vier Größen */
+.einstellung-gruppe .auswahl-knopf { height: auto; min-height: 44px; padding: 0; }
+.buchstabe { font-family: var(--schrift-titel); font-weight: 600; line-height: 1; }
+.a-1 { font-size: 0.8em; }
+.a-2 { font-size: 1em; }
+.a-3 { font-size: 1.25em; }
+.a-4 { font-size: 1.5em; }

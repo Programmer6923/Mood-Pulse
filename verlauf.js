@@ -87,6 +87,11 @@ function graphZeichnen({ beschriftungen, werte, tooltipTitel, tooltipText, kompa
   const leise = cssFarbe('--text-leise');
   const linie = cssFarbe('--linie');
 
+  // Die Schrift im Graphen wächst und schrumpft mit der gewählten Schriftgröße der App
+  const basis = parseFloat(getComputedStyle(document.documentElement).fontSize) || 17;
+  const schrift = Math.round(basis * 0.7);
+  const achsenSchrift = kompakt ? Math.min(12, Math.round(basis * 0.65)) : schrift;   // 12 Monate müssen nebeneinander passen
+
   if (graph) graph.destroy();
 
   graph = new Chart(elGraph, {
@@ -108,6 +113,7 @@ function graphZeichnen({ beschriftungen, werte, tooltipTitel, tooltipText, kompa
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      font: { size: schrift },
       layout: { padding: { top: 10, right: 12, bottom: 0, left: 0 } },
       scales: {
         y: {
@@ -118,7 +124,7 @@ function graphZeichnen({ beschriftungen, werte, tooltipTitel, tooltipText, kompa
           border: { display: false }
         },
         x: {
-          ticks: { color: leise, maxRotation: 0, autoSkip: false, font: { size: kompakt ? 11 : 12 } },   // alle Beschriftungen zeigen
+          ticks: { color: leise, maxRotation: 0, autoSkip: false, font: { size: achsenSchrift } },   // alle Beschriftungen zeigen
           grid: { display: false },
           border: { color: linie }
         }
